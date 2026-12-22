@@ -531,6 +531,7 @@ namespace CSScriptLib
                         bool cs0518_Object = failures.Any(x => x.Id == "CS0518" && x.GetMessage().Contains("'System.Object'"));
                         bool cs0518_Void = failures.Any(x => x.Id == "CS0518" && x.GetMessage().Contains("'System.Void'"));
                         bool cs0012_CoreLib = failures.Any(x => x.Id == "CS0012" && x.GetMessage().Contains("System.Private.CoreLib"));
+                        bool cs0012_Object = failures.Any(x => x.Id == "CS0012" && x.GetMessage().Contains("System.Object"));
 
                         if (cs0518_Object && cs0518_Void && cs0012_CoreLib && effectiveCodeKind == SourceCodeKind.Regular)
                         {
@@ -538,6 +539,12 @@ namespace CSScriptLib
                             message.AppendLine("This error can be caused by Roslyn compilation using SourceCodeKind being set to Regular. " +
                                                "Try to specify SourceCodeKind.Script with the RoslynEvaluator.Compile(...) or set it " +
                                                "globally with `Globals.DefaultRoslynCompilationToScript = true`");
+                        }
+                        else if (cs0012_Object)
+                        {
+                            message.AppendLine();
+                            message.AppendLine("This error can be caused by installing a new version of .NET with some old dependencies still not being updated." +
+                                "If you installed new .NET version recently you may want to ensure CS-Script is configured to use it. Execute 'css -self-rt' to verify it.");
                         }
 
                         var errors = message.ToString();
